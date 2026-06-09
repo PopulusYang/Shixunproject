@@ -1,0 +1,401 @@
+
+获取 AccessToken
+文档更新时间：2024/05/31
+
+
+请求方式说明
+access_token 是文心智能体平台全局唯一后台接口调用凭据，调用绝大多数后台接口时都需使用。开发者可以通过 getAccessToken 获取并进行妥善保存。为了 access_token 的安全性， access_token 有效期为一个月，如果过期可以重新获取。
+注意：调用服务端接口，access_token 参数必须以 QueryString 的形式写在 URL 中。
+access_token 参数必须以 QueryString 的形式写在 URL 中。无特殊说明均以 application/x-www-form-urlencoded 请求方式调用服务端接口。
+
+对于 GET 请求，请求参数应以 QueryString 的形式写在 URL 中。
+对于 POST 请求，access_token参数需以 QueryString 的形式写在 URL 中。
+application/x-www-form-urlencoded提交方式，其他参数以key value形式，写在 POST 请求的 body 中。
+application/json提交方式，以JSON字符串格式写在 POST 请求的 body 中。
+请求示例
+GET 请求 CURL 示例
+
+curl --location --request GET 'https://openapi.baidu.com/rest/2.0/lingjing/XXX?access_token=xxxx&offset=100&count=10'
+POST 请求 CURL 示例，application/x-www-form-urlencoded 请求
+
+curl --location --request POST 'https://openapi.baidu.com/rest/2.0/lingjing/XXX?access_token=xxx' \
+--header 'Content-Type: application/x-www-form-urlencoded' \
+--data-urlencode 'id=xxxx' \
+POST 请求 CURL 示例，application/json 请求
+
+curl --location --request POST 'https://openapi.baidu.com/rest/2.0/lingjing/XXX?access_token=xxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "id": "xxx"
+}'
+返回参数说明
+根据接口返回 errno 和 errmsg，判断接口是否调用成功。
+
+获取 AccessToken
+access_token 的存储与更新：
+
+access_token 的存储至少要保留 1024 个字符空间。
+access_token 的有效期目前为 1 个月，中控服务器需要根据这个有效时间提前去刷新。
+建议开发者使用中控服务器统一获取和刷新 access_token，由中控服务器统一管理分发 access_token 到其他业务产品线。
+GET https://openapi.baidu.com/oauth/2.0/token?grant_type=client_credentials&client_id=CLIENT_ID&client_secret=CLIENT_SECRET
+请求参数
+参数	类型	是否必填	说明
+grant_type	String	是	固定为：client_credentials
+client_id	String	是	• 对于智能体部署
+智能体 ID，可在「文心智能体平台-管理中心-智能体-部署-api 调用」获得。（要先在平台创建智能体并发布上线）
+• 对于插件
+插件的 ID，可在「文心智能体平台 - 插件 - XX插件」页中获得。（要先在平台创建插件）
+client_secret	String	是	• 对于智能体部署
+插件的 Secret Key，可在「文心智能体平台-管理中心-智能体-部署- api 调用」获得，请妥善保存。
+• 对于插件
+插件的 Secret Key，可在「文心智能体平台- 插件 - XX插件」页中获得，请妥善保存
+响应参数
+参数	类型	说明
+access_token	String	获取到的凭证
+expires_in	Int	凭证有效时间，单位：秒
+error_description	String	异常情况详细的提示信息
+error	String	异常提示信息
+示例
+请求示例
+
+curl -X GET \
+    'https://openapi.baidu.com/oauth/2.0/token?grant_type=client_credentials&client_id=XXXXXXXID&client_secret=XXXXXXXXXXXXX&scope=smartapp_snsapi_base' \
+响应示例
+
+请求成功示例
+
+{
+　　"access_token":"1.a6b7dbd428f731035f771b8d15063f61.86400.1292922000-2346678-124328",
+　　"expires_in":2592000
+}
+请求失败示例
+
+{
+    "error_description": "unknown client id",
+    "error": "invalid_client"
+}
+
+
+getAnswer
+文档更新时间：2024/06/14
+
+
+解释： 智能体非流式对话接口，可以与智能体进行对话并且获取非流式返回 仅支持零代码方式创建的智能体
+请求方法： POST
+
+https://agentapi.baidu.com/assistant/getAnswer?appId=xxx&secretKey=xxx
+header 参数
+参数名	类型
+Content-Type	application/json
+query 参数
+参数名	类型	是否必须	描述
+appId	String	是	智能体 ID，可在「文心智能体平台-管理中心-智能体-部署-API 调用」获得。（要先在平台创建智能体并发布上线）
+secretKey	String	是	智能体的 Secret Key，可在「文心智能体平台-管理中心-智能体-部署-API 调用」获得，请妥善保存
+POST 请求参数
+参数名	类型	是否必须	描述
+threadId	String	否	当前会话框的 id 标识，一个 threadId 代表一个会话
+message	Object	是	会话请求时发送的消息主体
+message.content	Object	是	会话请求主体中的具体内容
+source	String	是	client_id（智能体 ID，可在「文心智能体平台」平台获得。）
+from	String	是	固定值 openapi
+openId	String	是	外部用户ID（串联对话上下文使用，可自行定义，需要保证唯一性）
+接入方需要为每位使用接入方服务的用户生成唯一 ID 具体要求如下：
+  • 唯一性：每个用户具有唯一的 ID,不同用户的 ID 不能相同
+  • 格式：可以是数字或者字符串（数字、下划线、大小写字母），字符串的长度 <= 100字符
+  • 可追溯：每个用户 ID，接入方可以追溯到用户
+message.content 字段描述
+
+字段名	类型	是否必须	描述
+type	String	是	标识 AI 会话请求发送的问题类型，取值范围：
+text: 标识文本类型
+image: 标识图片类型
+file: 标识文件类型
+value	Object	是	用来放置不同 type 类型的主体内容，不同 type 对应的 value 内的字段不同
+text: 文本类型
+{
+  "content": {
+     "type": "text",
+     "value": {
+          "showText": "请介绍下 http 协议", // type 为 text 时必传字段，
+       }
+   }
+}
+响应参数
+字段名	类型	是否必须	描述
+status	Int	是	0：正常；非 0：请求错误，见具体的错误码
+message	String	是	errno 对应的错误信息
+logid	String	是	标识请求的唯一 id
+data	Object	是	响应返回的数据
+data 字段说明
+
+字段名	类型	是否必须	描述
+data.threadId	String	是	会话唯一标识
+data.content	Object	是	具体返回数据
+data.referenceList	Array.<object>	是	溯源信息
+data.msgId	Int	是	会话响应消息的 id 标识
+data.content 字段描述
+
+字段名	类型	是否必须	描述
+dataType	String	是	用来标识消息内容主体的类型，可取：text
+data	Object	是	dataType 类型对应的数据内容字段，不同 dataType 类型的 data 字段内容不一致
+dataType 为 text 时:
+{
+  "dataType":"text",
+  "data": {
+     "text": "###内容"
+   }
+}
+data.referenceList 字段说明
+
+字段名	类型	是否必须	描述
+text	String	是	来源信息
+url	String	是	来源地址 url
+示例
+请求示例
+curl --location 'https://agentapi.baidu.com/assistant/getAnswer?appId=xxx&secretKey=xxx' \
+--header 'Content-Type: application/json' \
+--data '{
+    "message": {
+        "content": {
+            "type": "text",
+            "value": {
+                "showText": "你好"
+            }
+        }
+    },
+    "source": "xxx",
+    "from": "openapi",
+    "openId": "xxx"
+}'
+响应示例
+{
+    "status": 0,
+    "message": "succ",
+    "logid": "2769005135",
+    "data": {
+        "content": [
+            {
+                "dataType": "markdown",
+                "data": "您好！欢迎来到证券之星网，我是您的Ai助手。请问有什么财经知识或信息服务我可以帮助您了解或查询吗？请随时告诉我您的需求，我会尽力为您提供专业、准确的解答。"
+            }
+        ],
+        "threadId": "a7393af44ba22fb25957b694d1200517",
+        "msgId": "as-zp6na3yd7e"
+    }
+}
+错误码
+错误码	代码说明	描述
+0	succ	请求成功
+1000	invalid input	参数错误
+1001	system error	服务端内部错误
+1002	rate limit exceeded	限流
+1003	generate failed	生成失败
+1005	hit kunlun	命中昆仑反作弊
+1006	agent is offline	agent 服务已下线
+1113	query hit 3s dict	命中 3s 词表
+1115	agent usage limit exceeded	agent 请求数量超限（每个 agent 每日五百次）
+1116	api access deny	密钥校验失败
+
+
+Conversation
+文档更新时间：2024/06/14
+
+
+解释： 智能体流式对话接口，可以与智能体进行对话并且获取流式返回 仅支持零代码方式创建的智能体
+
+请求方法： POST
+
+https://agentapi.baidu.com/assistant/conversation?appId=xxx&secretKey=xxx
+请求参数
+header 参数
+参数名	类型
+Content-Type	application/json
+query 请求参数
+参数名	类型	是否必须	描述
+appId	String	是	智能体 ID，可在「文心智能体平台-管理中心-智能体-部署-API 调用」获得。（要先在平台创建智能体并发布上线）
+secretKey	String	是	智能体的 Secret Key，可在「文心智能体平台-管理中心-智能体-部署-API 调用」获得，请妥善保存
+POST 请求参数
+参数名	类型	是否必须	描述
+threadId	String	否	当前会话框的 id 标识，一个 threadId 代表一个会话，首次会话可不传，继续对话需要填写以串联对话上下文
+message	Object	是	会话请求时发送的消息主体
+message.content	Object	是	会话请求主体中的具体内容
+source	String	是	智能体 ID，可在「文心智能体平台-管理中心-智能体-部署-API 调用」获得。（要先在平台创建智能体并发布上线）
+from	String	是	固定值 openapi
+openId	String	是	外部用户ID（串联对话上下文使用，可自行定义，需要保证唯一性）
+接入方需要为每位使用接入方服务的用户生成唯一 ID 具体要求如下：
+  • 唯一性：每个用户具有唯一的 ID,不同用户的 ID 不能相同
+  • 格式：可以是数字或者字符串（数字、下划线、大小写字母），字符串的长度 <= 100字符
+  • 可追溯：每个用户 ID，接入方可以追溯到用户
+message.content 参数说明
+参数名	类型	是否必须	描述
+type	String	是	标识 AI 会话请求发送的问题类型，取值范围：
+text: 标识文本类型
+image: 标识图片类型
+file: 标识文件类型
+value	Object	是	用来放置不同 type 类型的主体内容，不同 type 对应的 value 内的字段不同
+type 为 text 时：
+{
+    "content": {
+        "type": "text",
+        "value": {
+            "showText": "你好，请介绍下 http 协议", // type 为 text 时必传字段，
+             .....  // 其他字段未知
+        }
+        "isFirstConversation": false // 从欢迎气泡中的快捷问题输入中发起的会话将此字段设置为 true
+    }
+}
+
+type 为 image 时：
+{
+    "content": {
+        "type": "image",
+        "value": {
+            "imageUrl": "https://www.baidu.com/img/PCfb_5bf082d29588c07f842ccde3f97243ea.png",
+            "imageName": "百度logo",
+            "imageType": "png",
+            "imageSize": 24
+        }
+    }
+}
+
+type 为 file 时：
+{
+    "content": {
+        "type": "file",
+        "value": {
+            "fileId": "file-abc123",
+            "fileUrl": "https://www.baidu.com/img/PCfb_5bf082d29588c07f842ccde3f97243ea.png",
+            "fileName": "Agent 介绍.pdf",
+            "fileType": "pdf",
+            "fileSize": 2435
+        }
+    }
+}
+
+type 为 multimodal，value 字段变为 Array<object>
+{
+    "content": {
+        "type": "multimodal",
+        "value": [{
+                "type": "text",
+                "value": {
+                    "showText": "",
+                    "text": ""
+                }
+            }, {
+                "type": "image",
+                "value": {
+                    "fileId": "file-abc123",
+                    "fileUrl": "https://www.baidu.com/img/PCfb_5bf082d29588c07f842ccde3f97243ea.png",
+                    "fileName": "Agent 介绍.pdf",
+                    "fileType": "pdf",
+                    "fileSize": 2435
+                }
+            }]
+        }
+    }
+
+响应参数
+会话接口采用 SSE (Server--Sent Events) 实现流式响应，响应过程中主要包括：event:ping、event:messasge 等事件响应事件与数据包格式说明示意如下：
+
+event:message 是 SSE 默认的流式响应数据包，常用来流式响应主体数据
+event:debug 属于自定义事件，接入方可以根据自身诉求选择是否响应此事件
+参数名	类型	是否必须	描述
+status	Int	是	0：正常；非 0：请求错误，见具体的错误码
+message	String	是	errno 对应的错误信息
+logid	String	是	标识请求的唯一 id
+data	Object	是	响应返回的数据
+data.message	Object	是	具体返回数据
+data.message 参数说明
+参数名	类型	是否必须	描述
+msgId	Int	是	会话响应消息的 id 标识（一次会话中的所有流式数据包 msgId 都为同一个值）
+threadId	String	是	对话唯一标识
+endTurn	Boolean	是	数据包结束标识，最后一包的 endTurn 字段值为 true，其他情况为 false
+content	Array.<object>	是	响应消息主体内容字段，详见下方字段说明
+data.message.content 字段说明
+参数名	类型	是否必须	描述
+dataType	String	是	用来标识消息内容主体的类型，可取：markdown、uiData：
+• markdown 标识响应数据是 Markdown 类型；
+• uiData 标识响应数据基于一言 ui.json 渲染规范（ui.json 规范详细参考：uj.json介绍）
+isFinished	Boolean	是	markdown 或者其他正文内容结束标识符
+progress	Object	否	标识响应消息主体内容时调用工具的过程信息，比如：Agent 调用了一言插件等场景下使用
+属于非必传字段，progress 下的字段示意如下：
+"progress": {
+    // 调用工具的当前进度状态
+    "toolsStatus": [{
+     // 当前工具进度状态
+    "status": "error" | "ing" | "finish",
+     // 工具名称
+     "toolName": "脑图",
+    // 工具进度标题信息
+     "title": "xxx",
+    // 工具进度的描述信息
+     "description": "描述xxx"
+    }]
+}
+data	Object	是	dataType 类型对应的数据内容字段，不同 dataType 类型的 data 字段内容不一致
+• dataType 为 markdown 时
+{
+    "dataType": "markdown",
+    "data": {
+         "text": "###Markdown 内容"
+    }
+}
+• dataTpye == uiData
+{
+     "dataType": "uiData",
+       "data": {}
+}
+示例
+请求示例
+curl --location 'https://agentapi.baidu.com/assistant/conversation?appId=xxx&secretKey=xxx' \
+--header 'Content-Type: application/json' \
+--data '{
+    "message": {
+        "content": {
+            "type": "text",
+            "value": {
+                "showText": "你好"
+            }
+        }
+    },
+    "source": "xxx",
+    "from": "openapi",
+    "openId": "xxx"
+}'
+响应示例
+event:ping
+
+event:message
+data:{"status":0,"message":"succ","logid":"3826610129","data":{"message":{"content":[{"dataType":"markdown","isFinished":false,"data":{"text":"您好，","type":"txt","antiFlag":0,"isIntervene":false,"showType":"append"}}],"threadId":"91181026b863a06384a2e0f3d0f5a0a9","endTurn":false,"msgId":"100bb9168564469baa16936dbe2016c2"},"qid":"3826610129"}}
+
+event:message
+data:{"status":0,"message":"succ","logid":"3826610129","data":{"message":{"content":[{"dataType":"markdown","isFinished":false,"data":{"text":"有什么我可以帮助您的吗？","type":"txt","antiFlag":0,"isIntervene":false,"showType":"append"}}],"threadId":"91181026b863a06384a2e0f3d0f5a0a9","endTurn":false,"msgId":"100bb9168564469baa16936dbe2016c2"},"qid":"3826610129"}}
+
+event:message
+data:{"status":0,"message":"succ","logid":"3826610129","data":{"message":{"content":[{"dataType":"markdown","isFinished":false,"data":{"text":"比如进行语言翻译或者解答其他疑问。","type":"txt","antiFlag":0,"isIntervene":false,"showType":"append"}}],"threadId":"91181026b863a06384a2e0f3d0f5a0a9","endTurn":false,"msgId":"100bb9168564469baa16936dbe2016c2"},"qid":"3826610129"}}
+
+event:message
+data:{"status":0,"message":"succ","logid":"3826610129","data":{"message":{"content":[{"dataType":"markdown","isFinished":false,"data":{"text":"请随时告诉我您的需求。","type":"txt","antiFlag":0,"isIntervene":false,"showType":"append"}}],"threadId":"91181026b863a06384a2e0f3d0f5a0a9","endTurn":false,"msgId":"100bb9168564469baa16936dbe2016c2"},"qid":"3826610129"}}
+
+event:message
+data:{"status":0,"message":"succ","logid":"3826610129","data":{"message":{"content":[{"dataType":"markdown","isFinished":false,"data":{"text":"","type":"txt","antiFlag":0,"isIntervene":false,"showType":"append"}}],"threadId":"91181026b863a06384a2e0f3d0f5a0a9","endTurn":false,"msgId":"100bb9168564469baa16936dbe2016c2"},"qid":"3826610129"}}
+
+event:message
+data:{"status":0,"message":"succ","logid":"3826610129","data":{"message":{"content":[{"dataType":"markdown","isFinished":true,"data":{"text":"","type":"txt","antiFlag":0,"isIntervene":false,"showType":"append"}}],"threadId":"91181026b863a06384a2e0f3d0f5a0a9","endTurn":false,"msgId":"100bb9168564469baa16936dbe2016c2"},"qid":"3826610129"}}
+
+event:message
+data:{"status":0,"message":"succ","logid":"3826610129","data":{"message":{"content":[{"dataType":"markdown","isFinished":true,"data":{"text":"","type":"txt","antiFlag":0,"isIntervene":false,"showType":"append"}}],"threadId":"91181026b863a06384a2e0f3d0f5a0a9","endTurn":true,"msgId":"100bb9168564469baa16936dbe2016c2"},"qid":"3826610129"}}
+
+错误码
+错误码	代码说明	描述
+0	succ	请求成功
+1000	invalid input	传参错误
+1001	system error	服务端内部错误
+1002	rate limit exceeded	限流
+1003	generate failed	生成失败
+1005	hit kunlun	命中昆仑反作弊
+1006	agent is offline	agent 服务已下线
+1113	query hit 3s dict	命中 3s 词表
+1115	agent usage limit exceeded	agent 请求数量超限（每个 agent 每日五百次）
+1116	api access deny	密钥校验失败

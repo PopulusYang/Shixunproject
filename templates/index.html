@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教师作业批改助手</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+    <!-- KaTeX for LaTeX math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <!-- Custom Tailwind config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8' },
+                        chinese: { light: '#fef2f2', DEFAULT: '#ef4444', dark: '#dc2626' },
+                        math: { light: '#f0fdf4', DEFAULT: '#22c55e', dark: '#16a34a' },
+                        english: { light: '#eff6ff', DEFAULT: '#3b82f6', dark: '#2563eb' },
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="bg-gray-50 h-screen flex flex-col overflow-hidden">
+
+    <!-- ===== Header ===== -->
+    <header class="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center text-white text-lg shadow-md">
+                🎓
+            </div>
+            <div>
+                <h1 class="text-lg font-bold text-gray-800 leading-tight">教师作业批改助手</h1>
+                <p class="text-xs text-gray-400">AI 智能批改 · 多科支持 · 即时反馈</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-50 text-green-700">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                在线
+            </span>
+        </div>
+    </header>
+
+    <!-- ===== Main Layout ===== -->
+    <div class="flex flex-1 overflow-hidden">
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-72 bg-white border-r border-gray-200 flex flex-col shrink-0 overflow-y-auto">
+
+            <!-- 学科选择 -->
+            <div class="p-4 border-b border-gray-100">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">选择学科</h2>
+                    <label class="flex items-center gap-2 cursor-pointer select-none" title="关闭后由智能体自动识别学科">
+                        <span class="text-xs text-gray-400">自动识别</span>
+                        <div class="relative">
+                            <input type="checkbox" id="autoDetectToggle" onchange="toggleAutoDetect()" checked disabled class="sr-only peer">
+                            <div class="w-9 h-5 bg-gray-200 rounded-full peer-checked:bg-blue-500 transition-colors"></div>
+                            <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></div>
+                        </div>
+                    </label>
+                </div>
+                <div id="autoDetectHint" class="mb-2 p-2.5 bg-blue-50 border border-blue-200 rounded-xl">
+                    <p class="text-xs text-blue-600">智能体模式已强制开启自动识别学科</p>
+                </div>
+                <div class="space-y-2 opacity-40 pointer-events-none" id="subjectList">
+                    <button onclick="selectSubject('chinese')" data-subject="chinese"
+                        class="subject-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all duration-200 bg-red-50 border-2 border-red-300 text-red-700">
+                        <span class="text-xl">📖</span>
+                        <div>
+                            <div class="font-medium text-sm">语文</div>
+                            <div class="text-xs opacity-70">作文 · 阅读 · 古诗词</div>
+                        </div>
+                    </button>
+                    <button onclick="selectSubject('math')" data-subject="math"
+                        class="subject-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all duration-200 bg-gray-50 border-2 border-transparent text-gray-600 hover:bg-green-50 hover:border-green-200">
+                        <span class="text-xl">🔢</span>
+                        <div>
+                            <div class="font-medium text-sm">数学</div>
+                            <div class="text-xs opacity-70">计算 · 应用题 · 几何</div>
+                        </div>
+                    </button>
+                    <button onclick="selectSubject('english')" data-subject="english"
+                        class="subject-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all duration-200 bg-gray-50 border-2 border-transparent text-gray-600 hover:bg-blue-50 hover:border-blue-200">
+                        <span class="text-xl">🌍</span>
+                        <div>
+                            <div class="font-medium text-sm">英语</div>
+                            <div class="text-xs opacity-70">语法 · 词汇 · 写作</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 模型选择 -->
+            <div class="p-4 border-b border-gray-100">
+                <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">选择模型</h2>
+                <div class="relative">
+                    <select id="modelSelect" onchange="onModelChange()"
+                        class="w-full appearance-none bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 pr-10 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent cursor-pointer">
+                        <option value="agent">🤖 批改智能体（推荐）</option>
+                        <option value="ernie-4.0-8k-latest">🧠 ERNIE 4.0（旗舰）</option>
+                        <option value="ernie-3.5-8k">⚡ ERNIE 3.5（均衡）</option>
+                        <option value="ernie-speed-128k">🚀 ERNIE Speed（极速）</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-gray-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
+                </div>
+                <p id="modelDesc" class="text-xs text-gray-400 mt-2 px-1">使用已配置的教师批改助手智能体，内置专业批改提示词</p>
+            </div>
+
+            <!-- 使用提示 -->
+            <div class="p-4 flex-1">
+                <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">使用指南</h2>
+                <div class="space-y-2.5 text-xs text-gray-500">
+                    <div class="flex items-start gap-2">
+                        <span class="shrink-0 w-5 h-5 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-[10px]">1</span>
+                        <span>选择要批改的<strong class="text-gray-700">学科</strong></span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="shrink-0 w-5 h-5 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-[10px]">2</span>
+                        <span>粘贴作业文字或<strong class="text-gray-700">上传文档</strong></span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="shrink-0 w-5 h-5 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-[10px]">3</span>
+                        <span>点击发送，等待 AI <strong class="text-gray-700">智能批改</strong></span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="shrink-0 w-5 h-5 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-[10px]">4</span>
+                        <span>查看评分表、评语和<strong class="text-gray-700">修改建议</strong></span>
+                    </div>
+                </div>
+
+                <div class="mt-6 p-3 bg-amber-50 border border-amber-200 rounded-xl">
+                    <p class="text-xs text-amber-700">
+                        <strong>支持格式：</strong>直接粘贴文字，或上传 .docx / .pdf / .txt 文件
+                    </p>
+                </div>
+            </div>
+
+            <!-- 底部信息 -->
+            <div class="p-4 border-t border-gray-100">
+                <p class="text-[11px] text-gray-400 text-center">
+                    Powered by 百度文心大模型 · ERNIE
+                </p>
+            </div>
+        </aside>
+
+        <!-- Chat Area -->
+        <main class="flex-1 flex flex-col overflow-hidden bg-gray-50">
+
+            <!-- Messages Container -->
+            <div id="chatContainer" class="flex-1 overflow-y-auto px-6 py-4">
+                <div id="messageList" class="max-w-3xl mx-auto space-y-4">
+                    <!-- Welcome message -->
+                    <div class="flex gap-3 animate-fade-in">
+                        <div class="shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-sm shadow-sm">
+                            🤖
+                        </div>
+                        <div class="flex-1 max-w-[85%]">
+                            <div class="bg-white rounded-2xl rounded-tl-md px-4 py-3 shadow-sm border border-gray-100">
+                                <div class="prose prose-sm max-w-none">
+                                    <p class="font-medium text-gray-800 mb-2">你好呀！我是你的 AI 作业批改助手 🎓</p>
+                                    <p class="text-gray-600 mb-2">我能帮你批改<strong>语文</strong>、<strong>数学</strong>、<strong>英语</strong>三科的作业，无论是作文、计算题还是英语练习，我都能给你专业、细致的反馈~</p>
+                                    <p class="text-gray-600 mb-1"><strong>我的本领包括：</strong></p>
+                                    <ul class="text-gray-600 text-sm space-y-0.5 ml-1">
+                                        <li>📝 自动批改并生成评分表格</li>
+                                        <li>📊 三层递进评语（知识→能力→素养）</li>
+                                        <li>💡 具体的修改建议和范文参考</li>
+                                    </ul>
+                                    <p class="text-gray-500 text-sm mt-2">选择左侧学科，粘贴或上传作业内容，点击发送即可开始！😊</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="shrink-0 border-t border-gray-200 bg-white px-6 py-4">
+                <div class="max-w-3xl mx-auto">
+                    <!-- File info bar (hidden by default) -->
+                    <div id="fileInfoBar" class="hidden mb-2 flex items-center gap-2 px-3 py-1.5 bg-blue-50 border border-blue-200 rounded-lg text-sm">
+                        <svg class="w-4 h-4 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <span id="fileInfoText" class="text-blue-700 truncate flex-1"></span>
+                        <button onclick="clearFile()" class="text-blue-400 hover:text-blue-600 shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="flex items-end gap-3">
+                        <!-- File upload button -->
+                        <input type="file" id="fileInput" accept=".txt,.docx,.pdf" onchange="handleFileUpload(this)" class="hidden">
+                        <button onclick="document.getElementById('fileInput').click()" title="上传文件 (.txt/.docx/.pdf)"
+                            class="shrink-0 w-10 h-10 rounded-xl border border-gray-200 flex items-center justify-center text-gray-400 hover:text-blue-500 hover:border-blue-300 hover:bg-blue-50 transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+                            </svg>
+                        </button>
+                        <!-- Text input -->
+                        <div class="flex-1 relative">
+                            <textarea id="messageInput" rows="1" placeholder="粘贴或输入需要批改的作业内容..."
+                                class="w-full resize-none rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all max-h-40"
+                                onkeydown="handleKeyDown(event)" oninput="autoResize(this)"></textarea>
+                        </div>
+                        <!-- Send button -->
+                        <button id="sendBtn" onclick="sendMessage()"
+                            class="shrink-0 w-10 h-10 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-md hover:shadow-lg hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-gray-400 text-center mt-2">
+                        按 Enter 发送，Shift+Enter 换行 · 每日限 500 次批改
+                    </p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading overlay (for file upload) -->
+    <div id="uploadOverlay" class="hidden fixed inset-0 bg-black/30 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl px-6 py-4 shadow-xl flex items-center gap-3">
+            <div class="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+            <span class="text-sm text-gray-700">正在解析文件...</span>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:agents.baidu.com)",
+      "WebSearch",
+      "PowerShell(mkdir *)",
+      "PowerShell(curl *)",
+      "PowerShell(curl -s http://localhost:5000/ -o $null -w \"HTTP Status: %{http_code}\\\\nContent-Type: %{content_type}\\\\nSize: %{size_download} bytes\\\\n\")",
+      "PowerShell($response = Invoke-WebRequest -Uri http://localhost:5000/ -UseBasicParsing; Write-Host \"Status: $\\($response.StatusCode\\)\"; Write-Host \"Size: $\\($response.Content.Length\\) chars\"; Write-Host \"Contains title: $\\($response.Content.Contains\\('教师作业批改助手'\\)\\)\")",
+      "PowerShell($body = '{\"message\":\"hello\",\"subject\":\"chinese\",\"model\":\"agent\"}'; $result = Invoke-WebRequest -Uri http://localhost:5000/api/chat -Method POST -ContentType \"application/json\" -Body $body -TimeoutSec 30 -UseBasicParsing; Write-Host \"Status: $\\($result.StatusCode\\)\"; Write-Host \"ContentType: $\\($result.Headers['Content-Type']\\)\"; $lines = $result.Content -split \"`n\"; $lines[0..4] | ForEach-Object { Write-Host $_ })",
+      "PowerShell($body = '{\"message\":\"hello\",\"subject\":\"chinese\",\"model\":\"agent\"}'; $result = Invoke-WebRequest -Uri http://localhost:5000/api/chat -Method POST -ContentType \"application/json\" -Body $body -TimeoutSec 30 -UseBasicParsing; Write-Host \"Status: $\\($result.StatusCode\\)\"; Write-Host $result.Content)",
+      "PowerShell(curl -s \"https://agentapi.baidu.com/assistant/getAnswer?appId=AQIaSevHolpvIZEWVKESgQYb1huLrhf0&secretKey=D8gmAeG2RVfbEjUEvmDsETqhjXEv5PEO\" -H \"Content-Type: application/json\" -d $body)",
+      "PowerShell(curl -s \"https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop/chat/ernie-3.5-8k?access_token=24.08ec7c5083ebd0fb59aee2041c134a02.2592000.1783580126.282335-123639184\" -H \"Content-Type: application/json\" -d $body)",
+      "PowerShell(curl -s \"https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop/chat/ernie-4.0-8k-latest?access_token=24.08ec7c5083ebd0fb59aee2041c134a02.2592000.1783580126.282335-123639184\" -H \"Content-Type: application/json\" -d $body 2>&1)",
+      "PowerShell(Move-Item *)",
+      "PowerShell(python docs/convert_pdf.py)",
+      "PowerShell(pip install *)"
+    ]
+  }
+}

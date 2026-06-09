@@ -1,0 +1,629 @@
+/* 教师作业批改助手 - 自定义样式 */
+
+/* ===== 动画 ===== */
+@keyframes fade-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes typing-cursor {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+@keyframes pulse-dot {
+    0%, 80%, 100% { transform: scale(0); }
+    40% { transform: scale(1); }
+}
+
+.animate-fade-in {
+    animation: fade-in 0.3s ease-out;
+}
+
+.animate-slide-up {
+    animation: slide-up 0.4s ease-out;
+}
+
+/* ===== JSON 处理过场动画 ===== */
+@keyframes json-wave {
+    0%, 100% { transform: translateY(0); opacity: 0.4; }
+    50% { transform: translateY(-8px); opacity: 1; }
+}
+
+.json-processing {
+    padding: 1em 0;
+    text-align: center;
+}
+
+.json-processing-animation {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8em;
+}
+
+.json-dots {
+    display: flex;
+    gap: 6px;
+}
+
+.json-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    animation: json-wave 1.2s ease-in-out infinite;
+}
+.json-dots span:nth-child(1) { animation-delay: 0s; }
+.json-dots span:nth-child(2) { animation-delay: 0.15s; }
+.json-dots span:nth-child(3) { animation-delay: 0.3s; }
+.json-dots span:nth-child(4) { animation-delay: 0.45s; }
+.json-dots span:nth-child(5) { animation-delay: 0.6s; }
+
+.json-label {
+    font-size: 0.85rem;
+    color: #6366f1;
+    font-weight: 500;
+}
+
+.json-raw-toggle {
+    margin-top: 0.8em;
+    background: none;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5em;
+    padding: 0.3em 0.8em;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.json-raw-toggle:hover {
+    background: #f8fafc;
+    color: #64748b;
+    border-color: #cbd5e1;
+}
+.json-raw-toggle .toggle-icon {
+    font-size: 0.65rem;
+    display: inline-block;
+    transition: transform 0.2s;
+}
+
+.json-raw-content {
+    margin-top: 0.6em;
+    background: #1e293b;
+    color: #a5f3fc;
+    font-size: 0.7rem;
+    font-family: 'Courier New', monospace;
+    padding: 0.6em;
+    border-radius: 0.5em;
+    max-height: 200px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    text-align: left;
+    line-height: 1.4;
+}
+
+/* ===== 自动识别开关禁用态 ===== */
+#autoDetectToggle:disabled ~ div {
+    opacity: 0.6;
+}
+#autoDetectToggle:disabled ~ div::after {
+    content: '🔒';
+    position: absolute;
+    right: -18px;
+    top: -2px;
+    font-size: 12px;
+}
+
+/* ===== 打字光标 ===== */
+.typing-cursor::after {
+    content: '▍';
+    display: inline;
+    color: #3b82f6;
+    animation: typing-cursor 0.8s step-end infinite;
+}
+
+/* ===== 加载动画 (三个点) ===== */
+.loading-dots {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px 0;
+}
+.loading-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #93c5fd;
+    animation: pulse-dot 1.4s infinite ease-in-out both;
+}
+.loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+.loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+/* ===== Markdown 渲染样式 ===== */
+.prose h1 { font-size: 1.25rem; font-weight: 700; margin: 0.8em 0 0.4em; color: #1f2937; }
+.prose h2 { font-size: 1.125rem; font-weight: 600; margin: 0.7em 0 0.35em; color: #1f2937; }
+.prose h3 { font-size: 1rem; font-weight: 600; margin: 0.6em 0 0.3em; color: #374151; }
+.prose p { margin: 0.4em 0; line-height: 1.7; }
+.prose ul, .prose ol { margin: 0.4em 0; padding-left: 1.5em; }
+.prose li { margin: 0.15em 0; }
+.prose strong { font-weight: 600; color: #1f2937; }
+.prose em { font-style: italic; }
+.prose blockquote {
+    border-left: 3px solid #3b82f6;
+    padding: 0.3em 0 0.3em 1em;
+    margin: 0.5em 0;
+    color: #4b5563;
+    background: #f8fafc;
+    border-radius: 0 0.5em 0.5em 0;
+}
+.prose code {
+    background: #f1f5f9;
+    padding: 0.15em 0.4em;
+    border-radius: 0.25em;
+    font-size: 0.875em;
+    color: #e11d48;
+}
+.prose pre {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 1em;
+    border-radius: 0.75em;
+    overflow-x: auto;
+    margin: 0.5em 0;
+}
+.prose pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+}
+
+/* KaTeX 数学公式样式 */
+.prose .katex-display {
+    margin: 0.8em 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.3em 0;
+}
+.prose .katex-display > .katex {
+    text-align: left;
+}
+.prose .katex {
+    font-size: 1.05em;
+}
+
+/* 表格样式 - 批改结果核心 */
+.prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.6em 0;
+    font-size: 0.875rem;
+    border-radius: 0.5em;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+}
+.prose thead th {
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    color: white;
+    padding: 0.5em 0.75em;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.8125rem;
+}
+.prose tbody td {
+    padding: 0.45em 0.75em;
+    border-bottom: 1px solid #f1f5f9;
+}
+.prose tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+.prose tbody tr:hover {
+    background: #eff6ff;
+}
+.prose tbody tr:last-child {
+    font-weight: 600;
+    background: #fefce8;
+}
+.prose tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* 分隔线 */
+.prose hr {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    margin: 0.8em 0;
+}
+
+/* ===== 滚动条 ===== */
+#chatContainer::-webkit-scrollbar {
+    width: 6px;
+}
+#chatContainer::-webkit-scrollbar-track {
+    background: transparent;
+}
+#chatContainer::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 3px;
+}
+#chatContainer::-webkit-scrollbar-thumb:hover {
+    background: #9ca3af;
+}
+
+/* Sidebar 滚动条 */
+#sidebar::-webkit-scrollbar {
+    width: 4px;
+}
+#sidebar::-webkit-scrollbar-thumb {
+    background: #e5e7eb;
+    border-radius: 2px;
+}
+
+/* ===== 文本域自适应 ===== */
+textarea {
+    field-sizing: content;
+}
+
+/* ===== 错误提示卡片 ===== */
+.error-notice {
+    display: flex;
+    gap: 0.8em;
+    align-items: flex-start;
+    padding: 1em;
+    background: linear-gradient(135deg, #fefce8, #fef9c3);
+    border: 1px solid #fde68a;
+    border-radius: 0.75em;
+    animation: fade-in 0.4s ease-out;
+}
+.error-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    line-height: 1;
+}
+.error-body {
+    flex: 1;
+    min-width: 0;
+}
+.error-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #92400e;
+    margin-bottom: 0.2em;
+}
+.error-text {
+    font-size: 0.85rem;
+    color: #78716c;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 768px) {
+    #sidebar {
+        position: fixed;
+        left: -100%;
+        top: 0;
+        bottom: 0;
+        z-index: 40;
+        transition: left 0.3s ease;
+        box-shadow: 4px 0 24px rgba(0,0,0,0.1);
+    }
+    #sidebar.open {
+        left: 0;
+    }
+    .mobile-menu-btn {
+        display: flex !important;
+    }
+}
+
+/* ============================================================
+   结构化批改结果样式
+   ============================================================ */
+
+/* 容器 */
+.structured-result {
+    font-size: 0.875rem;
+    color: #374151;
+}
+
+/* 学科标题 */
+.rc-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1f2937;
+    padding-bottom: 0.6em;
+    margin-bottom: 0.6em;
+    border-bottom: 2px solid #e5e7eb;
+}
+.rc-icon {
+    font-size: 1.3em;
+}
+
+/* 总分行 */
+.rc-score-row {
+    display: flex;
+    gap: 1em;
+    margin-bottom: 1em;
+}
+.rc-score-box {
+    flex: 1;
+    text-align: center;
+    padding: 0.8em 0.5em;
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border-radius: 0.75em;
+    border: 1px solid #e2e8f0;
+}
+.rc-score-num {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+.rc-score-num.rc-grade {
+    display: inline-block;
+    color: white !important;
+    font-size: 1.1rem;
+    padding: 0.2em 0.8em;
+    border-radius: 0.5em;
+}
+.rc-score-label {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-top: 0.3em;
+}
+
+/* 通用段落 */
+.rc-section {
+    margin-bottom: 1em;
+    padding: 0.75em;
+    background: #f8fafc;
+    border-radius: 0.75em;
+    border: 1px solid #e5e7eb;
+}
+.rc-section.rc-warn {
+    background: #fffbeb;
+    border-color: #fde68a;
+}
+.rc-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #1e293b;
+    margin-bottom: 0.5em;
+}
+
+/* 评分维度 */
+.rc-dim {
+    margin-bottom: 0.6em;
+}
+.rc-dim:last-child { margin-bottom: 0; }
+.rc-dim-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-bottom: 0.25em;
+}
+.rc-dim-name { font-weight: 600; color: #334155; }
+.rc-dim-score { color: #64748b; font-variant-numeric: tabular-nums; }
+.rc-dim-bar {
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 3px;
+    overflow: hidden;
+}
+.rc-dim-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s ease;
+}
+.rc-dim-comment {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-top: 0.2em;
+    line-height: 1.5;
+}
+
+/* 逐题分析 */
+.rc-q {
+    padding: 0.6em;
+    margin-bottom: 0.6em;
+    background: white;
+    border-radius: 0.5em;
+    border: 1px solid #e5e7eb;
+}
+.rc-q:last-child { margin-bottom: 0; }
+.rc-q-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-bottom: 0.3em;
+}
+.rc-q-id {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #1e293b;
+}
+.rc-q-badge {
+    font-size: 0.7rem;
+    padding: 0.15em 0.5em;
+    border-radius: 0.75em;
+    font-weight: 600;
+}
+.rc-q-badge.rc-q-ok { background: #dcfce7; color: #16a34a; }
+.rc-q-badge.rc-q-err { background: #fee2e2; color: #dc2626; }
+.rc-q-topic {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-bottom: 0.4em;
+    padding: 0.3em 0.5em;
+    background: #f1f5f9;
+    border-radius: 0.3em;
+}
+.rc-q-err {
+    font-size: 0.8rem;
+    color: #dc2626;
+    margin: 0.3em 0;
+    padding: 0.3em 0.5em;
+    background: #fef2f2;
+    border-radius: 0.3em;
+}
+.rc-q-ans {
+    font-size: 0.8rem;
+    color: #16a34a;
+    margin: 0.3em 0;
+    padding: 0.3em 0.5em;
+    background: #f0fdf4;
+    border-radius: 0.3em;
+    line-height: 1.5;
+}
+
+/* 思维链 */
+.rc-cot {
+    margin: 0.4em 0;
+    padding: 0.4em 0;
+    border-left: 3px solid #3b82f6;
+}
+.rc-cot-step {
+    display: flex;
+    gap: 0.4em;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    padding: 0.2em 0.4em;
+    margin-bottom: 0.15em;
+}
+.rc-cot-label {
+    flex-shrink: 0;
+    font-weight: 700;
+    color: #3b82f6;
+    font-size: 0.75rem;
+    min-width: 4.5em;
+}
+
+/* 错误标注 */
+.rc-err {
+    padding: 0.5em;
+    margin-bottom: 0.5em;
+    background: white;
+    border-radius: 0.5em;
+    border: 1px solid #fecaca;
+}
+.rc-err:last-child { margin-bottom: 0; }
+.rc-err-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.1em 0.5em;
+    background: #fee2e2;
+    color: #b91c1c;
+    border-radius: 0.5em;
+    margin-bottom: 0.3em;
+}
+.rc-err-row {
+    display: flex;
+    gap: 0.5em;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    margin-top: 0.15em;
+}
+.rc-err-label {
+    flex-shrink: 0;
+    font-weight: 600;
+    color: #94a3b8;
+    font-size: 0.75rem;
+    min-width: 2.5em;
+}
+.rc-err-orig { color: #dc2626; text-decoration: line-through; }
+.rc-err-fix { color: #16a34a; font-weight: 600; }
+
+/* 分层评语 */
+.rc-comment {
+    display: flex;
+    gap: 0.5em;
+    align-items: flex-start;
+    margin-bottom: 0.4em;
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+.rc-comment:last-child { margin-bottom: 0; }
+.rc-comment-tag {
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: white;
+    padding: 0.2em 0.5em;
+    border-radius: 0.4em;
+    white-space: nowrap;
+}
+
+/* 亮点 */
+.rc-hl-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3em;
+}
+.rc-hl-item {
+    font-size: 0.8rem;
+    padding: 0.3em 0.5em;
+    background: #fefce8;
+    border-radius: 0.3em;
+    border-left: 3px solid #eab308;
+    line-height: 1.5;
+}
+
+/* 改进建议 */
+.rc-imp-sub {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #6366f1;
+    margin: 0.4em 0 0.2em;
+}
+.rc-imp-list {
+    margin: 0;
+    padding-left: 1.3em;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+.rc-imp-list li {
+    margin-bottom: 0.2em;
+    color: #475569;
+}
+
+/* 范文 */
+.rc-sample {
+    margin: 0;
+    padding: 0.6em 0.8em;
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    border-radius: 0 0.5em 0.5em 0;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: #1e40af;
+    white-space: pre-wrap;
+}
+
+/* 完整解答 */
+.rc-full-sol {
+    font-size: 0.8rem;
+    line-height: 1.7;
+    padding: 0.5em;
+    background: #f0fdf4;
+    border-radius: 0.5em;
+    white-space: pre-wrap;
+    color: #166534;
+}
+
+/* 动画 */
+.structured-result .rc-section,
+.structured-result .rc-score-row {
+    animation: fade-in 0.4s ease-out;
+}
+.structured-result .rc-section:nth-child(2) { animation-delay: 0.05s; }
+.structured-result .rc-section:nth-child(3) { animation-delay: 0.1s; }
+.structured-result .rc-section:nth-child(4) { animation-delay: 0.15s; }
+.structured-result .rc-section:nth-child(5) { animation-delay: 0.2s; }
